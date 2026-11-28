@@ -1,0 +1,4 @@
+Tally's Contact Repository download test
+
+This placeholder confirms that the onboarding page download button works.
+The Windows installer will be linked here when it is ready.
