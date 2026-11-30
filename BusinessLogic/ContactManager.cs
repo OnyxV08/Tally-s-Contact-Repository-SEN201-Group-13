@@ -95,6 +95,7 @@ public partial class ContactManager
     {
         ArgumentNullException.ThrowIfNull(contact);
 
+<<<<<<< HEAD
         string fullName = (contact.FullName ?? string.Empty).Trim();
         string phoneNumber = (contact.PhoneNumber ?? string.Empty).Trim();
         string email = (contact.Email ?? string.Empty).Trim();
@@ -102,6 +103,20 @@ public partial class ContactManager
         if (string.IsNullOrWhiteSpace(fullName))
         {
             return ContactValidationResult.Failure("Full name is required.", nameof(Contact.FullName));
+=======
+        string firstName = (contact.FirstName ?? string.Empty).Trim();
+        string lastName = (contact.LastName ?? string.Empty).Trim();
+        string phoneNumber = (contact.PhoneNumber ?? string.Empty).Trim();
+        string email = (contact.Email ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(firstName))
+        {
+            return ContactValidationResult.Failure("First name is required.", nameof(Contact.FirstName));
+        }
+        if (string.IsNullOrWhiteSpace(lastName))
+        {
+            return ContactValidationResult.Failure("Last name is required.", nameof(Contact.LastName));
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         }
 
         if (string.IsNullOrWhiteSpace(phoneNumber))
@@ -299,7 +314,13 @@ public partial class ContactManager
     private static Contact NormalizeContact(Contact source) => new()
     {
         Id = source.Id,
+<<<<<<< HEAD
         FullName = (source.FullName ?? string.Empty).Trim(),
+=======
+        FirstName = (source.FirstName ?? string.Empty).Trim(),
+        LastName = (source.LastName ?? string.Empty).Trim(),
+        Gender = (source.Gender ?? string.Empty).Trim(),
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         PhoneNumber = (source.PhoneNumber ?? string.Empty).Trim(),
         Email = (source.Email ?? string.Empty).Trim(),
         Address = (source.Address ?? string.Empty).Trim(),

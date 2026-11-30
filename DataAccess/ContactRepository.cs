@@ -60,7 +60,13 @@ public class ContactRepository
                 contact.Id = Guid.NewGuid();
             }
 
+<<<<<<< HEAD
             contact.FullName = (contact.FullName ?? string.Empty).Trim();
+=======
+            contact.FirstName = (contact.FirstName ?? string.Empty).Trim();
+            contact.LastName = (contact.LastName ?? string.Empty).Trim();
+            contact.Gender = (contact.Gender ?? string.Empty).Trim();
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
             contact.PhoneNumber = (contact.PhoneNumber ?? string.Empty).Trim();
             contact.Email = (contact.Email ?? string.Empty).Trim();
             contact.Address = (contact.Address ?? string.Empty).Trim();

@@ -1353,21 +1353,47 @@ public partial class MainForm
 
         grid.Columns.Add(new DataGridViewTextBoxColumn
         {
+<<<<<<< HEAD
             Name = "FullName",
             HeaderText = "Full Name",
             FillWeight = 34
+=======
+            Name = "FirstName",
+            HeaderText = "First Name",
+            FillWeight = 20
+        });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "LastName",
+            HeaderText = "Last Name",
+            FillWeight = 20
+        });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "Gender",
+            HeaderText = "Gender",
+            FillWeight = 14
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         });
         grid.Columns.Add(new DataGridViewTextBoxColumn
         {
             Name = "PhoneNumber",
             HeaderText = "Phone Number",
+<<<<<<< HEAD
             FillWeight = 30
+=======
+            FillWeight = 22
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         });
         grid.Columns.Add(new DataGridViewTextBoxColumn
         {
             Name = "Email",
             HeaderText = "Email",
+<<<<<<< HEAD
             FillWeight = 36
+=======
+            FillWeight = 24
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         });
 
         int selectedRowIndex = -1;
@@ -1375,7 +1401,13 @@ public partial class MainForm
         {
             Contact contact = contacts[i];
             int rowIdx = grid.Rows.Add(
+<<<<<<< HEAD
                 contact.FullName,
+=======
+                contact.FirstName,
+                contact.LastName,
+                string.IsNullOrWhiteSpace(contact.Gender) ? "—" : contact.Gender,
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
                 contact.PhoneNumber,
                 string.IsNullOrWhiteSpace(contact.Email) ? "—" : contact.Email);
             grid.Rows[rowIdx].Tag = contact.Id;
@@ -1674,6 +1706,12 @@ public partial class MainForm
             BackColor = Color.Transparent
         };
 
+<<<<<<< HEAD
+=======
+        AddDetailField(detailsStack, "FIRST NAME", selected.FirstName, maxW);
+        AddDetailField(detailsStack, "LAST NAME", selected.LastName, maxW);
+        AddDetailField(detailsStack, "GENDER", string.IsNullOrWhiteSpace(selected.Gender) ? "Not specified" : selected.Gender, maxW);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         AddDetailField(detailsStack, "EMAIL", string.IsNullOrWhiteSpace(selected.Email) ? "Not provided" : selected.Email, maxW);
         AddDetailField(detailsStack, "ADDRESS", string.IsNullOrWhiteSpace(selected.Address) ? "Not provided" : selected.Address, maxW);
         AddDetailField(detailsStack, "NOTES", string.IsNullOrWhiteSpace(selected.Notes) ? "No notes added" : selected.Notes, maxW);
@@ -1744,7 +1782,11 @@ public partial class MainForm
             padding: new Padding(0, 0, 0, 3));
         caption.Tag = "wrappable";
 
+<<<<<<< HEAD
         bool isPlaceholder = valueText is "Not provided" or "No notes added";
+=======
+        bool isPlaceholder = valueText is "Not provided" or "Not specified" or "No notes added";
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         Label value = TallyAssets.CreateWrappedLabel(
             valueText,
             TallyTheme.BodyFont,
@@ -1790,6 +1832,104 @@ public partial class MainForm
         headerStack.Controls.Add(eyebrow);
         headerStack.Controls.Add(title);
 
+<<<<<<< HEAD
+=======
+        // Imaginary local profile card (presentation only; no authentication is connected).
+        RoundedPanel profileCard = new()
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            CornerRadius = 20,
+            FillColor = TallyTheme.Surface,
+            BorderColor = TallyTheme.BorderSubtle,
+            BorderThickness = 1f,
+            Padding = new Padding(24)
+        };
+
+        FlowLayoutPanel profileStack = new()
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Color.Transparent
+        };
+
+        Label profileEyebrow = TallyAssets.CreateWrappedLabel(
+            "ACCOUNT PROFILE", TallyTheme.EyebrowFont, TallyTheme.InkSecondary,
+            padding: new Padding(0, 0, 0, 12));
+        TableLayoutPanel profileRow = new()
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0, 0, 0, 14)
+        };
+        profileRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
+        profileRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        RoundedPanel profileAvatar = new()
+        {
+            Size = new Size(48, 48),
+            CornerRadius = 24,
+            FillColor = TallyTheme.Lavender,
+            BorderThickness = 0,
+            Margin = new Padding(0, 2, 14, 0)
+        };
+        Label initials = new()
+        {
+            Text = "OC",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = TallyTheme.SectionTitleFont,
+            ForeColor = TallyTheme.InkPrimary,
+            BackColor = Color.Transparent
+        };
+        profileAvatar.Controls.Add(initials);
+
+        FlowLayoutPanel profileIdentity = new()
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0)
+        };
+        Label profileName = TallyAssets.CreateWrappedLabel(
+            "Onyia Chianugo", TallyTheme.SectionTitleFont, TallyTheme.InkPrimary,
+            padding: new Padding(0, 0, 0, 4));
+        Label profileEmail = TallyAssets.CreateWrappedLabel(
+            "onyia.chianugo27@example.com", TallyTheme.SmallFont, TallyTheme.InkSecondary,
+            padding: new Padding(0));
+        profileIdentity.Controls.Add(profileName);
+        profileIdentity.Controls.Add(profileEmail);
+        profileRow.Controls.Add(profileAvatar, 0, 0);
+        profileRow.Controls.Add(profileIdentity, 1, 0);
+
+        Label profileCaption = TallyAssets.CreateWrappedLabel(
+            "Personal profile · Local demo account", TallyTheme.SmallFont,
+            TallyTheme.InkSecondary, padding: new Padding(0, 0, 0, 14));
+        PillButton signOutButton = new()
+        {
+            Text = "Sign out",
+            Variant = PillButtonVariant.OutlineWhite,
+            CornerRadius = 14,
+            Size = new Size(132, 40),
+            Margin = new Padding(0)
+        };
+
+        profileStack.Controls.Add(profileEyebrow);
+        profileStack.Controls.Add(profileRow);
+        profileStack.Controls.Add(profileCaption);
+        profileStack.Controls.Add(signOutButton);
+        profileCard.Controls.Add(profileStack);
+
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         // Storage Card
         RoundedPanel storageCard = new()
         {
@@ -2008,6 +2148,11 @@ public partial class MainForm
         _settingsViewPanel.Controls.Add(starterCard);
         _settingsViewPanel.Controls.Add(CreateTopSpacer(16));
         _settingsViewPanel.Controls.Add(storageCard);
+<<<<<<< HEAD
+=======
+        _settingsViewPanel.Controls.Add(CreateTopSpacer(16));
+        _settingsViewPanel.Controls.Add(profileCard);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         _settingsViewPanel.Controls.Add(headerStack);
     }
 

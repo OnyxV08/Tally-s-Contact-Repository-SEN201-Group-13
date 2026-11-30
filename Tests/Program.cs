@@ -50,7 +50,11 @@ internal static class Program
                 }, out _);
 
                 AssertTrue(!result.IsValid, "Expected failure for empty name");
+<<<<<<< HEAD
                 AssertEqual(nameof(Contact.FullName), result.FieldName, "Expected FullName field error");
+=======
+                AssertEqual(nameof(Contact.FirstName), result.FieldName, "Expected FirstName field error");
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
                 AssertEqual(0, manager.Count, "Expected count 0");
             });
 

@@ -16,7 +16,13 @@ public class ContactEditorForm : Form
     private readonly RoundedPanel _errorBanner = new();
     private readonly Label _errorLabel = new();
 
+<<<<<<< HEAD
     private readonly RoundedTextBox _fullNameInput = new();
+=======
+    private readonly RoundedTextBox _firstNameInput = new();
+    private readonly RoundedTextBox _lastNameInput = new();
+    private readonly ComboBox _genderInput = new();
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
     private readonly RoundedTextBox _phoneInput = new();
     private readonly ComboBox _countryCodeInput = new();
     private readonly RoundedTextBox _emailInput = new();
@@ -48,7 +54,11 @@ public class ContactEditorForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
+<<<<<<< HEAD
         ClientSize = new Size(580, 740);
+=======
+        ClientSize = new Size(580, 790);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         BackColor = TallyTheme.Canvas;
         Font = TallyTheme.BodyFont;
         KeyPreview = true;
@@ -140,7 +150,13 @@ public class ContactEditorForm : Form
         root.Controls.Add(_errorBanner);
 
         // Form fields
+<<<<<<< HEAD
         AddFieldGroup(root, contentWidth, "Full name", true, _fullNameInput, "e.g. Zuri Adeyemi", 44);
+=======
+        AddFieldGroup(root, contentWidth, "First name", true, _firstNameInput, "e.g. Zuri", 44);
+        AddFieldGroup(root, contentWidth, "Last name", true, _lastNameInput, "e.g. Adeyemi", 44);
+        AddGenderFieldGroup(root, contentWidth);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         AddPhoneFieldGroup(root, contentWidth);
         AddFieldGroup(root, contentWidth, "Email", false, _emailInput, "e.g. zuri.adeyemi@example.com", 44);
         AddFieldGroup(root, contentWidth, "Address", false, _addressInput, "e.g. Wuse 2, Abuja, Nigeria", 44);
@@ -190,7 +206,12 @@ public class ContactEditorForm : Form
         AcceptButton = _saveButton;
         CancelButton = _cancelButton;
 
+<<<<<<< HEAD
         _fullNameInput.TextValueChanged += (_, _) => ClearFieldError(_fullNameInput);
+=======
+        _firstNameInput.TextValueChanged += (_, _) => ClearFieldError(_firstNameInput);
+        _lastNameInput.TextValueChanged += (_, _) => ClearFieldError(_lastNameInput);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         _phoneInput.TextValueChanged += (_, _) => ClearFieldError(_phoneInput);
         _emailInput.TextValueChanged += (_, _) => ClearFieldError(_emailInput);
 
@@ -202,10 +223,36 @@ public class ContactEditorForm : Form
             {
                 ClientSize = new Size(ClientSize.Width, desiredHeight);
             }
+<<<<<<< HEAD
             _fullNameInput.FocusInput();
         };
     }
 
+=======
+            _firstNameInput.FocusInput();
+        };
+    }
+
+    private void AddGenderFieldGroup(FlowLayoutPanel container, int width)
+    {
+        Label label = TallyAssets.CreateWrappedLabel(
+            "Gender", TallyTheme.SmallBoldFont, TallyTheme.InkPrimary,
+            padding: new Padding(2, 0, 0, 4));
+        label.AutoSize = true;
+        _genderInput.DropDownStyle = ComboBoxStyle.DropDownList;
+        _genderInput.Font = TallyTheme.BodyFont;
+        _genderInput.ForeColor = TallyTheme.InkPrimary;
+        _genderInput.BackColor = TallyTheme.Surface;
+        _genderInput.FlatStyle = FlatStyle.Flat;
+        _genderInput.Size = new Size(width, 42);
+        _genderInput.Margin = new Padding(0, 0, 0, 12);
+        _genderInput.Items.AddRange(new object[] { "Select gender", "Female", "Male", "Non-binary", "Prefer not to say" });
+        _genderInput.SelectedIndex = 0;
+        container.Controls.Add(label);
+        container.Controls.Add(_genderInput);
+    }
+
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
     private void AddPhoneFieldGroup(FlowLayoutPanel container, int width)
     {
         TableLayoutPanel labelRow = new()
@@ -327,7 +374,16 @@ public class ContactEditorForm : Form
             return;
         }
 
+<<<<<<< HEAD
         _fullNameInput.TextValue = _existingContact.FullName;
+=======
+        _firstNameInput.TextValue = _existingContact.FirstName;
+        _lastNameInput.TextValue = _existingContact.LastName;
+        _genderInput.SelectedIndex = string.IsNullOrWhiteSpace(_existingContact.Gender)
+            ? 0
+            : _genderInput.Items.IndexOf(_existingContact.Gender);
+        if (_genderInput.SelectedIndex < 0) _genderInput.SelectedIndex = 0;
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         CountryCode? matchedCountry = CountryCode.All
             .OrderByDescending(c => c.Dial.Length)
             .FirstOrDefault(c => _existingContact.PhoneNumber.StartsWith(c.Dial, StringComparison.Ordinal));
@@ -356,7 +412,12 @@ public class ContactEditorForm : Form
 
     private void OnSaveClicked(object? sender, EventArgs e)
     {
+<<<<<<< HEAD
         _fullNameInput.SetErrorState(false);
+=======
+        _firstNameInput.SetErrorState(false);
+        _lastNameInput.SetErrorState(false);
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
         _phoneInput.SetErrorState(false);
         _emailInput.SetErrorState(false);
 
@@ -374,7 +435,13 @@ public class ContactEditorForm : Form
         Contact candidate = new()
         {
             Id = _existingContact?.Id ?? Guid.NewGuid(),
+<<<<<<< HEAD
             FullName = _fullNameInput.TextValue,
+=======
+            FirstName = _firstNameInput.TextValue.Trim(),
+            LastName = _lastNameInput.TextValue.Trim(),
+            Gender = _genderInput.SelectedIndex > 0 ? _genderInput.SelectedItem?.ToString() ?? string.Empty : string.Empty,
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
             PhoneNumber = $"{selectedCountry.Dial} {_phoneInput.TextValue.Trim()}",
             Email = _emailInput.TextValue,
             Address = _addressInput.TextValue,
@@ -413,9 +480,19 @@ public class ContactEditorForm : Form
 
         switch (result.FieldName)
         {
+<<<<<<< HEAD
             case nameof(Contact.FullName):
                 _fullNameInput.SetErrorState(true);
                 _fullNameInput.FocusInput();
+=======
+            case nameof(Contact.FirstName):
+                _firstNameInput.SetErrorState(true);
+                _firstNameInput.FocusInput();
+                break;
+            case nameof(Contact.LastName):
+                _lastNameInput.SetErrorState(true);
+                _lastNameInput.FocusInput();
+>>>>>>> 9035964 (Added slots for firstname and lastname replacing the fullname slot. Added slot for gender. Added a section for profile on settings page.)
                 break;
             case nameof(Contact.PhoneNumber):
                 _phoneInput.SetErrorState(true);
