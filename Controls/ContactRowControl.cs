@@ -19,6 +19,7 @@ public class ContactRowControl : Control
 
     public event EventHandler<Contact>? ContactSelected;
     public event EventHandler<Contact>? ContactDoubleClicked;
+    public event EventHandler<Contact>? FavoriteToggled;
 
     public ContactRowControl(Contact contact, bool showEmailHint = false, bool showDivider = true)
     {
@@ -99,6 +100,12 @@ public class ContactRowControl : Control
         if (e.Button == MouseButtons.Left)
         {
             Focus();
+            if (GetFavoriteIconBounds().Contains(e.Location))
+            {
+                FavoriteToggled?.Invoke(this, _contact);
+                return;
+            }
+
             ContactSelected?.Invoke(this, _contact);
         }
     }
@@ -164,8 +171,8 @@ public class ContactRowControl : Control
         }
 
         int textLeft = _isSelected ? 20 : 16;
-        int chevronWidth = 28;
-        int textWidth = Math.Max(40, Width - textLeft - chevronWidth - 10);
+        int chevronWidth = 24;
+        int textWidth = Math.Max(40, Width - textLeft - 72);
 
         int totalTextHeight = _nameHeight + 2 + _subHeight;
         int startY = Math.Max(8, (Height - totalTextHeight) / 2);
@@ -192,7 +199,17 @@ public class ContactRowControl : Control
             TallyTheme.InkSecondary,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
-        Rectangle chevronRect = new(Width - chevronWidth - 10, 0, chevronWidth, Height);
+        Rectangle favoriteRect = GetFavoriteIconBounds();
+        using Font favoriteFont = new("Segoe UI Symbol", 17f, FontStyle.Regular);
+        TextRenderer.DrawText(
+            e.Graphics,
+            _contact.IsFavorite ? "★" : "☆",
+            favoriteFont,
+            favoriteRect,
+            _contact.IsFavorite ? TallyTheme.LavenderHover : (_isHovered ? TallyTheme.InkSecondary : TallyTheme.InkTertiary),
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+        Rectangle chevronRect = new(Width - chevronWidth - 8, 0, chevronWidth, Height);
         TextRenderer.DrawText(
             e.Graphics,
             "›",
@@ -201,4 +218,6 @@ public class ContactRowControl : Control
             _isSelected || _isHovered ? TallyTheme.InkPrimary : TallyTheme.InkTertiary,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }
+
+    private Rectangle GetFavoriteIconBounds() => new(Math.Max(0, Width - 64), 0, 30, Height);
 }

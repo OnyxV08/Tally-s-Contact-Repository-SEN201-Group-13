@@ -40,6 +40,41 @@ public partial class ContactManager
             .ToList();
     }
 
+    public IReadOnlyList<Contact> GetFavoriteContacts(string? query = null)
+    {
+        IEnumerable<Contact> favorites = _contacts.Where(c => c.IsFavorite);
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            string trimmed = query.Trim();
+            string normalizedDigits = ExtractDigits(trimmed);
+            favorites = favorites.Where(c =>
+                c.FullName.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
+                c.PhoneNumber.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
+                c.Email.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrEmpty(normalizedDigits) && ExtractDigits(c.PhoneNumber).Contains(normalizedDigits, StringComparison.Ordinal)));
+        }
+
+        return favorites
+            .OrderBy(c => c.FullName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(c => c.PhoneNumber, StringComparer.OrdinalIgnoreCase)
+            .Select(c => c.Clone())
+            .ToList();
+    }
+
+    public bool ToggleFavorite(Guid id)
+    {
+        Contact? contact = _contacts.FirstOrDefault(c => c.Id == id);
+        if (contact is null)
+        {
+            return false;
+        }
+
+        contact.IsFavorite = !contact.IsFavorite;
+        contact.UpdatedAt = DateTime.UtcNow;
+        _repository.SaveContacts(_contacts);
+        return contact.IsFavorite;
+    }
+
     public IReadOnlyList<Contact> GetRecentlyAddedContacts(int limit = 5)
     {
         return _contacts
@@ -175,6 +210,7 @@ public partial class ContactManager
         Contact normalized = NormalizeContact(updatedContact);
         normalized.Id = existing.Id;
         normalized.CreatedAt = existing.CreatedAt;
+        normalized.IsFavorite = existing.IsFavorite;
         normalized.UpdatedAt = DateTime.UtcNow;
 
         _contacts[existingIndex] = normalized;
@@ -304,6 +340,7 @@ public partial class ContactManager
         Email = (source.Email ?? string.Empty).Trim(),
         Address = (source.Address ?? string.Empty).Trim(),
         Notes = (source.Notes ?? string.Empty).Trim(),
+        IsFavorite = source.IsFavorite,
         CreatedAt = source.CreatedAt,
         UpdatedAt = source.UpdatedAt
     };

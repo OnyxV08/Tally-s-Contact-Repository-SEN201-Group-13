@@ -11,6 +11,7 @@ public enum AppView
     Welcome,
     Home,
     Records,
+    Favorites,
     Settings
 }
 
@@ -31,6 +32,7 @@ public partial class MainForm : Form
     private RecordsDisplayMode _recordsDisplayMode = RecordsDisplayMode.GroupedList;
     private Guid? _selectedContactId;
     private string _searchQuery = string.Empty;
+    private bool _showFavoritesOnly;
     private bool _suppressSearchEvents;
 
     // Shell layout
@@ -38,6 +40,7 @@ public partial class MainForm : Form
     private readonly BufferedPanel _contentHost = new();
     private readonly PillButton _navHomeButton = new();
     private readonly PillButton _navRecordsButton = new();
+    private readonly PillButton _navFavoritesButton = new();
     private readonly PillButton _navSettingsButton = new();
     private readonly Label _sidebarCountLabel = new();
 
@@ -175,10 +178,12 @@ public partial class MainForm : Form
 
         ConfigureNavButton(_navHomeButton, "⌂   Home", () => SwitchView(AppView.Home));
         ConfigureNavButton(_navRecordsButton, "☰   Records", () => SwitchView(AppView.Records));
+        ConfigureNavButton(_navFavoritesButton, "☆   Favorites", () => SwitchView(AppView.Favorites));
         ConfigureNavButton(_navSettingsButton, "⚙   Settings", () => SwitchView(AppView.Settings));
 
         navContainer.Controls.Add(_navHomeButton);
         navContainer.Controls.Add(_navRecordsButton);
+        navContainer.Controls.Add(_navFavoritesButton);
         navContainer.Controls.Add(_navSettingsButton);
 
         // Bottom Local Vault Card in Sidebar
@@ -311,6 +316,15 @@ public partial class MainForm : Form
 
     private void SwitchView(AppView view)
     {
+        if (view == AppView.Records)
+        {
+            _showFavoritesOnly = false;
+        }
+        else if (view == AppView.Favorites)
+        {
+            _showFavoritesOnly = true;
+        }
+
         _currentView = view;
 
         _contentHost.SuspendLayout();
@@ -319,14 +333,14 @@ public partial class MainForm : Form
 
         _welcomeViewPanel.Visible = view == AppView.Welcome;
         _homeViewPanel.Visible = view == AppView.Home;
-        _recordsViewPanel.Visible = view == AppView.Records;
+        _recordsViewPanel.Visible = view == AppView.Records || view == AppView.Favorites;
         _settingsViewPanel.Visible = view == AppView.Settings;
 
         Control activeView = view switch
         {
             AppView.Welcome => _welcomeViewPanel,
             AppView.Home => _homeViewPanel,
-            AppView.Records => _recordsViewPanel,
+            AppView.Records or AppView.Favorites => _recordsViewPanel,
             _ => _settingsViewPanel
         };
         activeView.BringToFront();
@@ -334,9 +348,10 @@ public partial class MainForm : Form
 
         _navHomeButton.Variant = view == AppView.Home ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
         _navRecordsButton.Variant = view == AppView.Records ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
+        _navFavoritesButton.Variant = view == AppView.Favorites ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
         _navSettingsButton.Variant = view == AppView.Settings ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
 
-        if (view == AppView.Records)
+        if (view == AppView.Records || view == AppView.Favorites)
         {
             RenderRecordsMasterList();
             RenderRecordDetailPane();
@@ -363,6 +378,8 @@ public partial class MainForm : Form
         int total = _manager.Count;
         _sidebarCountLabel.Text = total == 1 ? "1 record" : $"{total} records";
         _navRecordsButton.Text = total > 0 ? $"☰   Records ({total})" : "☰   Records";
+        int favorites = _manager.GetFavoriteContacts().Count;
+        _navFavoritesButton.Text = favorites > 0 ? $"☆   Favorites ({favorites})" : "☆   Favorites";
 
         RefreshWelcomeView();
         RefreshHomeView();
@@ -414,6 +431,13 @@ public partial class MainForm : Form
                 ShowToast($"{deletedName} was deleted");
             }
         }
+    }
+
+    private void ToggleFavorite(Contact contact)
+    {
+        bool isFavorite = _manager.ToggleFavorite(contact.Id);
+        RefreshAllData();
+        ShowToast(isFavorite ? $"{contact.FullName} added to favorites" : $"{contact.FullName} removed from favorites");
     }
 
     private void SyncSearchInputs(string value)

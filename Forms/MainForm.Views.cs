@@ -258,6 +258,7 @@ public partial class MainForm
                 _selectedContactId = c.Id;
                 SwitchView(AppView.Records);
             };
+            row.FavoriteToggled += (_, c) => ToggleFavorite(c);
             _welcomePreviewRowsPanel.Controls.Add(row);
         }
     }
@@ -717,6 +718,7 @@ public partial class MainForm
                 _selectedContactId = c.Id;
                 SwitchView(AppView.Records);
             };
+            row.FavoriteToggled += (_, c) => ToggleFavorite(c);
             _homeRecentListPanel.Controls.Add(row);
         }
     }
@@ -1010,16 +1012,20 @@ public partial class MainForm
     private void RenderRecordsMasterList()
     {
         bool isSearching = !string.IsNullOrWhiteSpace(_searchQuery);
-        IReadOnlyList<Contact> displayed = isSearching
-            ? _manager.SearchContacts(_searchQuery)
-            : _manager.GetAllContacts();
+        IReadOnlyList<Contact> displayed = _showFavoritesOnly
+            ? _manager.GetFavoriteContacts(_searchQuery)
+            : isSearching
+                ? _manager.SearchContacts(_searchQuery)
+                : _manager.GetAllContacts();
 
-        _recordsEyebrowLabel.Text = isSearching ? "SEARCH RECORDS" : "YOUR REPOSITORY";
-        _recordsTitleLabel.Text = isSearching ? "Find your people" : "Your records";
-        _recordsCountPill.Text = isSearching
-            ? $"{displayed.Count} matching"
-            : $"All records · {displayed.Count}";
-        _recordsSortCaption.Text = isSearching
+        _recordsEyebrowLabel.Text = _showFavoritesOnly ? "YOUR FAVORITES" : isSearching ? "SEARCH RECORDS" : "YOUR REPOSITORY";
+        _recordsTitleLabel.Text = _showFavoritesOnly ? "Favorite people" : isSearching ? "Find your people" : "Your records";
+        _recordsCountPill.Text = _showFavoritesOnly
+            ? $"{displayed.Count} favorite{(displayed.Count == 1 ? string.Empty : "s")}"
+            : isSearching ? $"{displayed.Count} matching" : $"All records · {displayed.Count}";
+        _recordsSortCaption.Text = _showFavoritesOnly
+            ? "Saved for quick access"
+            : isSearching
             ? "Matches in name, phone number or email"
             : "Sorted A–Z";
         _clearSearchButton.Enabled = isSearching;
@@ -1039,7 +1045,7 @@ public partial class MainForm
 
         if (displayed.Count == 0)
         {
-            RenderMasterEmptyState(isSearching);
+            RenderMasterEmptyState(isSearching, _showFavoritesOnly);
             _masterContentPanel.ResumeLayout();
             return;
         }
@@ -1056,7 +1062,7 @@ public partial class MainForm
         _masterContentPanel.ResumeLayout();
     }
 
-    private void RenderMasterEmptyState(bool isSearching)
+    private void RenderMasterEmptyState(bool isSearching, bool isFavoritesView)
     {
         int maxW = Math.Max(260, _masterContentPanel.ClientSize.Width - 52);
 
@@ -1081,7 +1087,45 @@ public partial class MainForm
             BackColor = Color.Transparent
         };
 
-        if (isSearching)
+        if (isFavoritesView && !isSearching)
+        {
+            Label eyebrow = TallyAssets.CreateWrappedLabel(
+                "KEEP YOUR CLOSEST PEOPLE NEAR",
+                TallyTheme.EyebrowFont,
+                TallyTheme.InkSecondary,
+                maxWidth: maxW,
+                padding: new Padding(0, 0, 0, 8));
+
+            Label title = TallyAssets.CreateWrappedLabel(
+                "No favorites yet.",
+                TallyTheme.PageTitleFont,
+                TallyTheme.InkPrimary,
+                maxWidth: maxW,
+                padding: new Padding(0, 0, 0, 8));
+
+            Label subtitle = TallyAssets.CreateWrappedLabel(
+                "Tap the star beside any contact to save them here for quick access.",
+                TallyTheme.BodyFont,
+                TallyTheme.InkSecondary,
+                maxWidth: maxW,
+                padding: new Padding(0, 0, 0, 18));
+
+            PillButton browseBtn = new()
+            {
+                Text = "Browse all contacts",
+                Variant = PillButtonVariant.PrimaryDark,
+                CornerRadius = 14,
+                AutoSize = true,
+                MinimumSize = new Size(176, 42)
+            };
+            browseBtn.Click += (_, _) => SwitchView(AppView.Records);
+
+            stack.Controls.Add(eyebrow);
+            stack.Controls.Add(title);
+            stack.Controls.Add(subtitle);
+            stack.Controls.Add(browseBtn);
+        }
+        else if (isSearching)
         {
             string queryLabel = _searchQuery.Trim();
             Label eyebrow = TallyAssets.CreateWrappedLabel(
@@ -1256,6 +1300,7 @@ public partial class MainForm
             };
             row.ContactSelected += (_, selected) => SelectContact(selected.Id);
             row.ContactDoubleClicked += (_, selected) => OpenEditContactDialog(selected);
+            row.FavoriteToggled += (_, selected) => ToggleFavorite(selected);
 
             stack.Controls.Add(row);
         }
@@ -1367,7 +1412,14 @@ public partial class MainForm
         {
             Name = "Email",
             HeaderText = "Email",
-            FillWeight = 36
+            FillWeight = 34
+        });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "Favorite",
+            HeaderText = "★",
+            FillWeight = 8,
+            SortMode = DataGridViewColumnSortMode.NotSortable
         });
 
         int selectedRowIndex = -1;
@@ -1377,8 +1429,15 @@ public partial class MainForm
             int rowIdx = grid.Rows.Add(
                 contact.FullName,
                 contact.PhoneNumber,
-                string.IsNullOrWhiteSpace(contact.Email) ? "—" : contact.Email);
+                string.IsNullOrWhiteSpace(contact.Email) ? "—" : contact.Email,
+                contact.IsFavorite ? "★" : "☆");
             grid.Rows[rowIdx].Tag = contact.Id;
+            grid.Rows[rowIdx].Cells["Favorite"].Style = new DataGridViewCellStyle
+            {
+                Alignment = DataGridViewContentAlignment.MiddleCenter,
+                ForeColor = contact.IsFavorite ? TallyTheme.LavenderHover : TallyTheme.InkTertiary,
+                Font = new Font("Segoe UI Symbol", 12f, FontStyle.Regular)
+            };
 
             if (_selectedContactId == contact.Id)
             {
@@ -1410,6 +1469,19 @@ public partial class MainForm
                 if (contact is not null)
                 {
                     OpenEditContactDialog(contact);
+                }
+            }
+        };
+
+        grid.CellClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "Favorite" &&
+                grid.Rows[e.RowIndex].Tag is Guid id)
+            {
+                Contact? contact = _manager.GetContactById(id);
+                if (contact is not null)
+                {
+                    ToggleFavorite(contact);
                 }
             }
         };

@@ -19,6 +19,8 @@ public class Contact
 
     public string Notes { get; set; } = string.Empty;
 
+    public bool IsFavorite { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -46,6 +48,7 @@ public class Contact
         Email = Email,
         Address = Address,
         Notes = Notes,
+        IsFavorite = IsFavorite,
         CreatedAt = CreatedAt,
         UpdatedAt = UpdatedAt
     };

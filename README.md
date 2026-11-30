@@ -36,6 +36,7 @@ The application is a single-user Windows desktop GUI built with C# Windows Forms
 - Add contact records with a full name and phone number (required), plus optional email, address and notes.
 - Display saved contacts in an organised table with a record count.
 - Search contacts by name, phone number or email address.
+- Mark contacts as favorites from the contact list or table, then browse them in the Favorites section.
 - Edit and delete selected contacts; deletion requires confirmation.
 - Validate required fields, phone number length (7–15 digits) and email format.
 - Prevent duplicate phone numbers across records.
