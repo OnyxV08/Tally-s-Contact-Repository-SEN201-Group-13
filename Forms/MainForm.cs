@@ -12,6 +12,7 @@ public enum AppView
     Home,
     Records,
     Favorites,
+    Groups,
     Settings
 }
 
@@ -28,11 +29,13 @@ public enum RecordsDisplayMode
 public partial class MainForm : Form
 {
     private readonly ContactManager _manager;
+    private readonly ContactGroupManager _groupManager;
     private AppView _currentView;
     private RecordsDisplayMode _recordsDisplayMode = RecordsDisplayMode.GroupedList;
     private Guid? _selectedContactId;
     private string _searchQuery = string.Empty;
     private bool _showFavoritesOnly;
+    private Guid? _selectedGroupId;
     private bool _suppressSearchEvents;
 
     // Shell layout
@@ -41,6 +44,7 @@ public partial class MainForm : Form
     private readonly PillButton _navHomeButton = new();
     private readonly PillButton _navRecordsButton = new();
     private readonly PillButton _navFavoritesButton = new();
+    private readonly PillButton _navGroupsButton = new();
     private readonly PillButton _navSettingsButton = new();
     private readonly Label _sidebarCountLabel = new();
 
@@ -53,6 +57,7 @@ public partial class MainForm : Form
     private readonly BufferedPanel _welcomeViewPanel = new();
     private readonly BufferedPanel _homeViewPanel = new();
     private readonly BufferedPanel _recordsViewPanel = new();
+    private readonly BufferedPanel _groupsViewPanel = new();
     private readonly BufferedPanel _settingsViewPanel = new();
 
     // Welcome dynamic controls
@@ -79,6 +84,11 @@ public partial class MainForm : Form
     private readonly Panel _detailContentPanel = new();
     private DataGridView? _contactsGrid;
 
+    // Groups dynamic controls
+    private readonly Label _groupsCountLabel = new();
+    private readonly FlowLayoutPanel _groupsListPanel = new();
+    private readonly Panel _groupDetailPanel = new();
+
     // Settings dynamic controls
     private readonly Label _settingsStoragePathLabel = new();
     private readonly Label _settingsStorageStatusLabel = new();
@@ -86,12 +96,14 @@ public partial class MainForm : Form
     public MainForm(ContactManager manager)
     {
         _manager = manager ?? throw new ArgumentNullException(nameof(manager));
+        _groupManager = new ContactGroupManager(_manager);
 
         InitializeShell();
         DoubleBuffered = true;
         BuildWelcomeView();
         BuildHomeView();
         BuildRecordsView();
+        BuildGroupsView();
         BuildSettingsView();
 
         _toastTimer.Interval = 3600;
@@ -179,11 +191,13 @@ public partial class MainForm : Form
         ConfigureNavButton(_navHomeButton, "⌂   Home", () => SwitchView(AppView.Home));
         ConfigureNavButton(_navRecordsButton, "☰   Records", () => SwitchView(AppView.Records));
         ConfigureNavButton(_navFavoritesButton, "☆   Favorites", () => SwitchView(AppView.Favorites));
+        ConfigureNavButton(_navGroupsButton, "▦   Groups", () => SwitchView(AppView.Groups));
         ConfigureNavButton(_navSettingsButton, "⚙   Settings", () => SwitchView(AppView.Settings));
 
         navContainer.Controls.Add(_navHomeButton);
         navContainer.Controls.Add(_navRecordsButton);
         navContainer.Controls.Add(_navFavoritesButton);
+        navContainer.Controls.Add(_navGroupsButton);
         navContainer.Controls.Add(_navSettingsButton);
 
         // Bottom Local Vault Card in Sidebar
@@ -267,6 +281,7 @@ public partial class MainForm : Form
         _contentHost.Controls.Add(_welcomeViewPanel);
         _contentHost.Controls.Add(_homeViewPanel);
         _contentHost.Controls.Add(_recordsViewPanel);
+        _contentHost.Controls.Add(_groupsViewPanel);
         _contentHost.Controls.Add(_settingsViewPanel);
         _contentHost.Controls.Add(_toastBanner);
         _toastBanner.BringToFront();
@@ -334,6 +349,7 @@ public partial class MainForm : Form
         _welcomeViewPanel.Visible = view == AppView.Welcome;
         _homeViewPanel.Visible = view == AppView.Home;
         _recordsViewPanel.Visible = view == AppView.Records || view == AppView.Favorites;
+        _groupsViewPanel.Visible = view == AppView.Groups;
         _settingsViewPanel.Visible = view == AppView.Settings;
 
         Control activeView = view switch
@@ -341,6 +357,7 @@ public partial class MainForm : Form
             AppView.Welcome => _welcomeViewPanel,
             AppView.Home => _homeViewPanel,
             AppView.Records or AppView.Favorites => _recordsViewPanel,
+            AppView.Groups => _groupsViewPanel,
             _ => _settingsViewPanel
         };
         activeView.BringToFront();
@@ -349,6 +366,7 @@ public partial class MainForm : Form
         _navHomeButton.Variant = view == AppView.Home ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
         _navRecordsButton.Variant = view == AppView.Records ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
         _navFavoritesButton.Variant = view == AppView.Favorites ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
+        _navGroupsButton.Variant = view == AppView.Groups ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
         _navSettingsButton.Variant = view == AppView.Settings ? PillButtonVariant.NavActive : PillButtonVariant.NavInactive;
 
         if (view == AppView.Records || view == AppView.Favorites)
@@ -367,6 +385,10 @@ public partial class MainForm : Form
         else if (view == AppView.Settings)
         {
             RefreshSettingsView();
+        }
+        else if (view == AppView.Groups)
+        {
+            RefreshGroupsView();
         }
 
         _sidebarPanel.ResumeLayout(true);
@@ -394,6 +416,10 @@ public partial class MainForm : Form
         {
             RefreshSettingsView();
         }
+        else if (_currentView == AppView.Groups)
+        {
+            RefreshGroupsView();
+        }
     }
 
     private void RefreshNavigationCounts()
@@ -403,6 +429,8 @@ public partial class MainForm : Form
         _navRecordsButton.Text = total > 0 ? $"☰   Records ({total})" : "☰   Records";
         int favorites = _manager.GetFavoriteContacts().Count;
         _navFavoritesButton.Text = favorites > 0 ? $"☆   Favorites ({favorites})" : "☆   Favorites";
+        int groups = _groupManager.GetAllGroups().Count;
+        _navGroupsButton.Text = groups > 0 ? $"▦   Groups ({groups})" : "▦   Groups";
     }
 
     private void OpenAddContactDialog()
@@ -444,6 +472,8 @@ public partial class MainForm : Form
                     _selectedContactId = null;
                 }
 
+                _groupManager.RemoveContactFromAllGroups(contact.Id);
+
                 RefreshAllData();
                 ShowToast($"{deletedName} was deleted");
             }
@@ -470,6 +500,10 @@ public partial class MainForm : Form
             {
                 UpdateFavoriteIndicators(_recordsViewPanel, updated);
                 UpdateFavoriteTableCell(updated);
+            }
+            else if (_currentView == AppView.Groups)
+            {
+                UpdateFavoriteIndicators(_groupsViewPanel, updated);
             }
         }
 
