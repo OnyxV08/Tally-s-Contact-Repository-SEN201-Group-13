@@ -9,6 +9,7 @@ namespace DigitalContactBook.Controls;
 /// </summary>
 public class ContactRowControl : Control
 {
+    private static readonly Font FavoriteIconFont = new("Segoe UI Symbol", 17f, FontStyle.Regular);
     private Contact _contact;
     private bool _isSelected;
     private bool _isHovered;
@@ -200,11 +201,10 @@ public class ContactRowControl : Control
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
         Rectangle favoriteRect = GetFavoriteIconBounds();
-        using Font favoriteFont = new("Segoe UI Symbol", 17f, FontStyle.Regular);
         TextRenderer.DrawText(
             e.Graphics,
             _contact.IsFavorite ? "★" : "☆",
-            favoriteFont,
+            FavoriteIconFont,
             favoriteRect,
             _contact.IsFavorite ? TallyTheme.LavenderHover : (_isHovered ? TallyTheme.InkSecondary : TallyTheme.InkTertiary),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);

@@ -6,6 +6,9 @@ namespace DigitalContactBook.Forms;
 
 public partial class MainForm
 {
+    private static readonly Font BookGlyphFont = new("Segoe UI Emoji", 14f);
+    private static readonly Font FavoriteTableFont = new("Segoe UI Symbol", 12f, FontStyle.Regular);
+
     private void BuildWelcomeView()
     {
         _welcomeViewPanel.Dock = DockStyle.Fill;
@@ -603,7 +606,7 @@ public partial class MainForm
             Label bookGlyph = new()
             {
                 Text = "📒",
-                Font = new Font("Segoe UI Emoji", 14f),
+                Font = BookGlyphFont,
                 ForeColor = TallyTheme.InkPrimary,
                 AutoSize = true,
                 Anchor = AnchorStyles.Right
@@ -1421,6 +1424,8 @@ public partial class MainForm
             FillWeight = 8,
             SortMode = DataGridViewColumnSortMode.NotSortable
         });
+        grid.Columns["Favorite"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        grid.Columns["Favorite"].DefaultCellStyle.Font = FavoriteTableFont;
 
         int selectedRowIndex = -1;
         for (int i = 0; i < contacts.Count; i++)
@@ -1432,12 +1437,9 @@ public partial class MainForm
                 string.IsNullOrWhiteSpace(contact.Email) ? "—" : contact.Email,
                 contact.IsFavorite ? "★" : "☆");
             grid.Rows[rowIdx].Tag = contact.Id;
-            grid.Rows[rowIdx].Cells["Favorite"].Style = new DataGridViewCellStyle
-            {
-                Alignment = DataGridViewContentAlignment.MiddleCenter,
-                ForeColor = contact.IsFavorite ? TallyTheme.LavenderHover : TallyTheme.InkTertiary,
-                Font = new Font("Segoe UI Symbol", 12f, FontStyle.Regular)
-            };
+            grid.Rows[rowIdx].Cells["Favorite"].Style.ForeColor = contact.IsFavorite
+                ? TallyTheme.LavenderHover
+                : TallyTheme.InkTertiary;
 
             if (_selectedContactId == contact.Id)
             {

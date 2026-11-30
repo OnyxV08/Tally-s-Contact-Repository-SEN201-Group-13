@@ -104,7 +104,7 @@ public partial class MainForm : Form
         // Start on Welcome if this is a fresh repository with no saved JSON file yet;
         // otherwise load directly into Records as specified in Section 5.2.
         AppView initialView = _manager.HasExistingStorageFile ? AppView.Records : AppView.Welcome;
-        RefreshAllData();
+        RefreshNavigationCounts();
         SwitchView(initialView);
     }
 
@@ -375,17 +375,34 @@ public partial class MainForm : Form
 
     private void RefreshAllData()
     {
+        RefreshNavigationCounts();
+
+        if (_currentView == AppView.Home)
+        {
+            RefreshHomeView();
+        }
+        else if (_currentView == AppView.Records || _currentView == AppView.Favorites)
+        {
+            RenderRecordsMasterList();
+            RenderRecordDetailPane();
+        }
+        else if (_currentView == AppView.Welcome)
+        {
+            RefreshWelcomeView();
+        }
+        else if (_currentView == AppView.Settings)
+        {
+            RefreshSettingsView();
+        }
+    }
+
+    private void RefreshNavigationCounts()
+    {
         int total = _manager.Count;
         _sidebarCountLabel.Text = total == 1 ? "1 record" : $"{total} records";
         _navRecordsButton.Text = total > 0 ? $"☰   Records ({total})" : "☰   Records";
         int favorites = _manager.GetFavoriteContacts().Count;
         _navFavoritesButton.Text = favorites > 0 ? $"☆   Favorites ({favorites})" : "☆   Favorites";
-
-        RefreshWelcomeView();
-        RefreshHomeView();
-        RenderRecordsMasterList();
-        RenderRecordDetailPane();
-        RefreshSettingsView();
     }
 
     private void OpenAddContactDialog()
@@ -436,8 +453,70 @@ public partial class MainForm : Form
     private void ToggleFavorite(Contact contact)
     {
         bool isFavorite = _manager.ToggleFavorite(contact.Id);
-        RefreshAllData();
+        RefreshNavigationCounts();
+
+        Contact? updated = _manager.GetContactById(contact.Id);
+        if (updated is not null)
+        {
+            if (_currentView == AppView.Welcome)
+            {
+                UpdateFavoriteIndicators(_welcomeViewPanel, updated);
+            }
+            else if (_currentView == AppView.Home)
+            {
+                UpdateFavoriteIndicators(_homeViewPanel, updated);
+            }
+            else if (_currentView == AppView.Records)
+            {
+                UpdateFavoriteIndicators(_recordsViewPanel, updated);
+                UpdateFavoriteTableCell(updated);
+            }
+        }
+
+        if (_currentView == AppView.Favorites)
+        {
+            RenderRecordsMasterList();
+            RenderRecordDetailPane();
+        }
+
         ShowToast(isFavorite ? $"{contact.FullName} added to favorites" : $"{contact.FullName} removed from favorites");
+    }
+
+    private void UpdateFavoriteTableCell(Contact updated)
+    {
+        if (_contactsGrid is null)
+        {
+            return;
+        }
+
+        foreach (DataGridViewRow gridRow in _contactsGrid.Rows)
+        {
+            if (gridRow.Tag is Guid id && id == updated.Id)
+            {
+                DataGridViewCell favoriteCell = gridRow.Cells["Favorite"];
+                favoriteCell.Value = updated.IsFavorite ? "★" : "☆";
+                favoriteCell.Style.ForeColor = updated.IsFavorite
+                    ? TallyTheme.LavenderHover
+                    : TallyTheme.InkTertiary;
+                break;
+            }
+        }
+    }
+
+    private static void UpdateFavoriteIndicators(Control container, Contact updated)
+    {
+        foreach (Control child in container.Controls)
+        {
+            if (child is ContactRowControl row && row.Contact.Id == updated.Id)
+            {
+                row.Contact = updated.Clone();
+            }
+
+            if (child.HasChildren)
+            {
+                UpdateFavoriteIndicators(child, updated);
+            }
+        }
     }
 
     private void SyncSearchInputs(string value)
