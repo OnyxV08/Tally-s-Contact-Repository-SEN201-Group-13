@@ -130,13 +130,24 @@ public partial class ContactManager
     {
         ArgumentNullException.ThrowIfNull(contact);
 
-        string fullName = (contact.FullName ?? string.Empty).Trim();
+        string firstName = (contact.FirstName ?? string.Empty).Trim();
+        string lastName = (contact.LastName ?? string.Empty).Trim();
         string phoneNumber = (contact.PhoneNumber ?? string.Empty).Trim();
         string email = (contact.Email ?? string.Empty).Trim();
 
-        if (string.IsNullOrWhiteSpace(fullName))
+        if (string.IsNullOrWhiteSpace(firstName) && string.IsNullOrWhiteSpace(lastName))
         {
-            return ContactValidationResult.Failure("Full name is required.", nameof(Contact.FullName));
+            return ContactValidationResult.Failure("First and last names are required.", nameof(Contact.FullName));
+        }
+
+        if (string.IsNullOrWhiteSpace(firstName))
+        {
+            return ContactValidationResult.Failure("First name is required.", nameof(Contact.FirstName));
+        }
+
+        if (string.IsNullOrWhiteSpace(lastName))
+        {
+            return ContactValidationResult.Failure("Last name is required.", nameof(Contact.LastName));
         }
 
         if (string.IsNullOrWhiteSpace(phoneNumber))
@@ -247,7 +258,8 @@ public partial class ContactManager
         {
             new()
             {
-                FullName = "Amara Okafor",
+                FirstName = "Amara",
+                LastName = "Okafor",
                 PhoneNumber = "+234 803 456 7890",
                 Email = "amara.okafor@example.com",
                 Address = "12 Fola Osibo Street, Lekki, Lagos",
@@ -255,7 +267,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Ava Thompson",
+                FirstName = "Ava",
+                LastName = "Thompson",
                 PhoneNumber = "+1 202 555 0148",
                 Email = "ava.thompson@example.com",
                 Address = "742 Evergreen Terrace, Washington, DC",
@@ -263,7 +276,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Ben Carter",
+                FirstName = "Ben",
+                LastName = "Carter",
                 PhoneNumber = "+1 415 555 0123",
                 Email = "ben.carter@example.com",
                 Address = "410 Townsend St, San Francisco, CA",
@@ -271,7 +285,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Bola Adeyemi",
+                FirstName = "Bola",
+                LastName = "Adeyemi",
                 PhoneNumber = "+234 805 123 4567",
                 Email = "bola.adeyemi@example.com",
                 Address = "48 Awolowo Road, Ikoyi, Lagos",
@@ -279,7 +294,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Chiamaka Eze",
+                FirstName = "Chiamaka",
+                LastName = "Eze",
                 PhoneNumber = "+234 809 345 6789",
                 Email = "chiamaka.eze@example.com",
                 Address = "19 Ademola Adetokunbo Crescent, Abuja",
@@ -287,7 +303,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Daniel Cole",
+                FirstName = "Daniel",
+                LastName = "Cole",
                 PhoneNumber = "+44 7700 900123",
                 Email = "daniel.cole@example.com",
                 Address = "22 Baker Street, London, UK",
@@ -295,7 +312,8 @@ public partial class ContactManager
             },
             new()
             {
-                FullName = "Zuri Adeyemi",
+                FirstName = "Zuri",
+                LastName = "Adeyemi",
                 PhoneNumber = "+234 812 345 6780",
                 Email = "zuri.adeyemi@example.com",
                 Address = "Wuse 2, Abuja, Nigeria",
@@ -335,7 +353,9 @@ public partial class ContactManager
     private static Contact NormalizeContact(Contact source) => new()
     {
         Id = source.Id,
-        FullName = (source.FullName ?? string.Empty).Trim(),
+        FirstName = (source.FirstName ?? string.Empty).Trim(),
+        LastName = (source.LastName ?? string.Empty).Trim(),
+        Gender = (source.Gender ?? string.Empty).Trim(),
         PhoneNumber = (source.PhoneNumber ?? string.Empty).Trim(),
         Email = (source.Email ?? string.Empty).Trim(),
         Address = (source.Address ?? string.Empty).Trim(),

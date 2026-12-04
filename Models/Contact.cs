@@ -9,7 +9,31 @@ public class Contact
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string FullName { get; set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+
+    public string LastName { get; set; } = string.Empty;
+
+    public string Gender { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public string FullName
+    {
+        get => string.Join(" ", new[] { FirstName, LastName }.Where(name => !string.IsNullOrWhiteSpace(name)));
+        set
+        {
+            string legacyName = (value ?? string.Empty).Trim();
+            int firstSpace = legacyName.IndexOf(' ');
+            if (firstSpace < 0)
+            {
+                FirstName = legacyName;
+                LastName = string.Empty;
+                return;
+            }
+
+            FirstName = legacyName[..firstSpace].Trim();
+            LastName = legacyName[(firstSpace + 1)..].Trim();
+        }
+    }
 
     public string PhoneNumber { get; set; } = string.Empty;
 
@@ -43,7 +67,9 @@ public class Contact
     public Contact Clone() => new()
     {
         Id = Id,
-        FullName = FullName,
+        FirstName = FirstName,
+        LastName = LastName,
+        Gender = Gender,
         PhoneNumber = PhoneNumber,
         Email = Email,
         Address = Address,
