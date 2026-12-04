@@ -244,8 +244,6 @@ The table below is the test plan. Actual outputs and pass/fail results must be r
 | Victor | System Modeller, UI/UX Designer | Prepare use-case, class, sequence, activity and architecture models; plan screen layout; build or lead the Windows Forms presentation layer; check controls and workflows against the SRS. | UML/design artefacts, interface screens, UI commits and screenshots. |
 | Chianugo | C# Developer, Data/Persistence, Testing Lead | Implement `Contact`, `ContactManager` and `ContactRepository`; implement JSON storage and validation; integrate modules; execute test cases; record actual results and defects; support build and demo. | C# modules, integration commits, test log, defect fixes and demonstration support. |
 
-All three members review the requirements, understand the code, participate in integration and final testing, contribute to GitHub, rehearse the demonstration and are able to explain the project.
-
 ### Proposed schedule
 
 | Period | Tasks | Lead members |
