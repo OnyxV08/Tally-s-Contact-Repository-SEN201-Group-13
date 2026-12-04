@@ -16,7 +16,9 @@ public class ContactEditorForm : Form
     private readonly RoundedPanel _errorBanner = new();
     private readonly Label _errorLabel = new();
 
-    private readonly RoundedTextBox _fullNameInput = new();
+    private readonly RoundedTextBox _firstNameInput = new();
+    private readonly RoundedTextBox _lastNameInput = new();
+    private readonly ComboBox _genderInput = new();
     private readonly RoundedTextBox _phoneInput = new();
     private readonly ComboBox _countryCodeInput = new();
     private readonly RoundedTextBox _emailInput = new();
@@ -140,7 +142,9 @@ public class ContactEditorForm : Form
         root.Controls.Add(_errorBanner);
 
         // Form fields
-        AddFieldGroup(root, contentWidth, "Full name", true, _fullNameInput, "e.g. Zuri Adeyemi", 44);
+        AddFieldGroup(root, contentWidth, "First name", true, _firstNameInput, "e.g. Zuri", 44);
+        AddFieldGroup(root, contentWidth, "Last name", true, _lastNameInput, "e.g. Adeyemi", 44);
+        AddGenderFieldGroup(root, contentWidth);
         AddPhoneFieldGroup(root, contentWidth);
         AddFieldGroup(root, contentWidth, "Email", false, _emailInput, "e.g. zuri.adeyemi@example.com", 44);
         AddFieldGroup(root, contentWidth, "Address", false, _addressInput, "e.g. Wuse 2, Abuja, Nigeria", 44);
@@ -190,7 +194,8 @@ public class ContactEditorForm : Form
         AcceptButton = _saveButton;
         CancelButton = _cancelButton;
 
-        _fullNameInput.TextValueChanged += (_, _) => ClearFieldError(_fullNameInput);
+        _firstNameInput.TextValueChanged += (_, _) => ClearFieldError(_firstNameInput);
+        _lastNameInput.TextValueChanged += (_, _) => ClearFieldError(_lastNameInput);
         _phoneInput.TextValueChanged += (_, _) => ClearFieldError(_phoneInput);
         _emailInput.TextValueChanged += (_, _) => ClearFieldError(_emailInput);
 
@@ -202,7 +207,7 @@ public class ContactEditorForm : Form
             {
                 ClientSize = new Size(ClientSize.Width, desiredHeight);
             }
-            _fullNameInput.FocusInput();
+            _firstNameInput.FocusInput();
         };
     }
 
@@ -273,6 +278,51 @@ public class ContactEditorForm : Form
         container.Controls.Add(phoneRow);
     }
 
+    private void AddGenderFieldGroup(FlowLayoutPanel container, int width)
+    {
+        _genderInput.DropDownStyle = ComboBoxStyle.DropDownList;
+        _genderInput.Font = TallyTheme.BodyFont;
+        _genderInput.ForeColor = TallyTheme.InkPrimary;
+        _genderInput.BackColor = TallyTheme.Surface;
+        _genderInput.FlatStyle = FlatStyle.Flat;
+        _genderInput.IntegralHeight = false;
+        _genderInput.Height = 44;
+        _genderInput.Width = width;
+        _genderInput.Margin = new Padding(0, 0, 0, 12);
+        _genderInput.Items.AddRange(new object[]
+        {
+            "Select gender",
+            "Female",
+            "Male",
+            "Non-binary",
+            "Other",
+            "Prefer not to say"
+        });
+        _genderInput.SelectedIndex = 0;
+
+        TableLayoutPanel labelRow = new()
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Width = width,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0, 0, 0, 4)
+        };
+        labelRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        labelRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        labelRow.Controls.Add(TallyAssets.CreateWrappedLabel(
+            "Gender", TallyTheme.SmallBoldFont, TallyTheme.InkPrimary,
+            padding: new Padding(2, 0, 0, 0)), 0, 0);
+        labelRow.Controls.Add(TallyAssets.CreateWrappedLabel(
+            "Optional", TallyTheme.SmallFont, TallyTheme.InkTertiary,
+            padding: new Padding(0)), 1, 0);
+
+        container.Controls.Add(labelRow);
+        container.Controls.Add(_genderInput);
+    }
+
     private static void AddFieldGroup(
         FlowLayoutPanel container,
         int width,
@@ -327,7 +377,18 @@ public class ContactEditorForm : Form
             return;
         }
 
-        _fullNameInput.TextValue = _existingContact.FullName;
+        _firstNameInput.TextValue = _existingContact.FirstName;
+        _lastNameInput.TextValue = _existingContact.LastName;
+        if (!string.IsNullOrWhiteSpace(_existingContact.Gender))
+        {
+            int genderIndex = _genderInput.Items.IndexOf(_existingContact.Gender);
+            if (genderIndex < 0)
+            {
+                _genderInput.Items.Add(_existingContact.Gender);
+                genderIndex = _genderInput.Items.Count - 1;
+            }
+            _genderInput.SelectedIndex = genderIndex;
+        }
         CountryCode? matchedCountry = CountryCode.All
             .OrderByDescending(c => c.Dial.Length)
             .FirstOrDefault(c => _existingContact.PhoneNumber.StartsWith(c.Dial, StringComparison.Ordinal));
@@ -356,7 +417,8 @@ public class ContactEditorForm : Form
 
     private void OnSaveClicked(object? sender, EventArgs e)
     {
-        _fullNameInput.SetErrorState(false);
+        _firstNameInput.SetErrorState(false);
+        _lastNameInput.SetErrorState(false);
         _phoneInput.SetErrorState(false);
         _emailInput.SetErrorState(false);
 
@@ -374,7 +436,9 @@ public class ContactEditorForm : Form
         Contact candidate = new()
         {
             Id = _existingContact?.Id ?? Guid.NewGuid(),
-            FullName = _fullNameInput.TextValue,
+            FirstName = _firstNameInput.TextValue,
+            LastName = _lastNameInput.TextValue,
+            Gender = _genderInput.SelectedIndex > 0 ? _genderInput.SelectedItem?.ToString() ?? string.Empty : string.Empty,
             PhoneNumber = $"{selectedCountry.Dial} {_phoneInput.TextValue.Trim()}",
             Email = _emailInput.TextValue,
             Address = _addressInput.TextValue,
@@ -414,8 +478,13 @@ public class ContactEditorForm : Form
         switch (result.FieldName)
         {
             case nameof(Contact.FullName):
-                _fullNameInput.SetErrorState(true);
-                _fullNameInput.FocusInput();
+            case nameof(Contact.FirstName):
+                _firstNameInput.SetErrorState(true);
+                _firstNameInput.FocusInput();
+                break;
+            case nameof(Contact.LastName):
+                _lastNameInput.SetErrorState(true);
+                _lastNameInput.FocusInput();
                 break;
             case nameof(Contact.PhoneNumber):
                 _phoneInput.SetErrorState(true);

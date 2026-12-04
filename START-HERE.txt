@@ -1,0 +1,6 @@
+To run Tally:
+
+1. Extract the entire ZIP to a folder.
+2. Double-click "Run Tally.bat".
+
+This build requires the .NET 8 Desktop Runtime for Windows. The source project is included in the same folder.

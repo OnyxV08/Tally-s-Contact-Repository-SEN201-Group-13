@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DigitalContactBook.Models;
 
 namespace DigitalContactBook.DataAccess;
@@ -47,7 +48,7 @@ public class ContactRepository
             return new List<Contact>();
         }
 
-        List<Contact>? loaded = JsonSerializer.Deserialize<List<Contact>>(json, JsonOptions);
+        List<Contact>? loaded = JsonSerializer.Deserialize<List<Contact>>(MigrateLegacyFullNames(json), JsonOptions);
         if (loaded is null)
         {
             return new List<Contact>();
@@ -60,7 +61,9 @@ public class ContactRepository
                 contact.Id = Guid.NewGuid();
             }
 
-            contact.FullName = (contact.FullName ?? string.Empty).Trim();
+            contact.FirstName = (contact.FirstName ?? string.Empty).Trim();
+            contact.LastName = (contact.LastName ?? string.Empty).Trim();
+            contact.Gender = (contact.Gender ?? string.Empty).Trim();
             contact.PhoneNumber = (contact.PhoneNumber ?? string.Empty).Trim();
             contact.Email = (contact.Email ?? string.Empty).Trim();
             contact.Address = (contact.Address ?? string.Empty).Trim();
@@ -68,6 +71,36 @@ public class ContactRepository
         }
 
         return loaded;
+    }
+
+    private static string MigrateLegacyFullNames(string json)
+    {
+        JsonNode? root = JsonNode.Parse(json);
+        if (root is not JsonArray contacts)
+        {
+            return json;
+        }
+
+        foreach (JsonNode? item in contacts)
+        {
+            if (item is not JsonObject contact ||
+                contact.ContainsKey("firstName") ||
+                contact.ContainsKey("lastName") ||
+                !contact.TryGetPropertyValue("fullName", out JsonNode? legacyNameNode) ||
+                legacyNameNode is not JsonValue legacyNameValue ||
+                !legacyNameValue.TryGetValue(out string? legacyName))
+            {
+                continue;
+            }
+
+            string trimmedName = (legacyName ?? string.Empty).Trim();
+            int firstSpace = trimmedName.IndexOf(' ');
+            contact["firstName"] = firstSpace < 0 ? trimmedName : trimmedName[..firstSpace].Trim();
+            contact["lastName"] = firstSpace < 0 ? string.Empty : trimmedName[(firstSpace + 1)..].Trim();
+            contact.Remove("fullName");
+        }
+
+        return contacts.ToJsonString();
     }
 
     /// <summary>

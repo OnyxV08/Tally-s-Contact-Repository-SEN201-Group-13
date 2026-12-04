@@ -1749,6 +1749,7 @@ public partial class MainForm
         };
 
         AddDetailField(detailsStack, "EMAIL", string.IsNullOrWhiteSpace(selected.Email) ? "Not provided" : selected.Email, maxW);
+        AddDetailField(detailsStack, "GENDER", string.IsNullOrWhiteSpace(selected.Gender) ? "Not provided" : selected.Gender, maxW);
         AddDetailField(detailsStack, "ADDRESS", string.IsNullOrWhiteSpace(selected.Address) ? "Not provided" : selected.Address, maxW);
         AddDetailField(detailsStack, "NOTES", string.IsNullOrWhiteSpace(selected.Notes) ? "No notes added" : selected.Notes, maxW);
 
@@ -1863,6 +1864,92 @@ public partial class MainForm
 
         headerStack.Controls.Add(eyebrow);
         headerStack.Controls.Add(title);
+
+        // Static profile preview. The sign-out control is intentionally visual only.
+        RoundedPanel profileCard = new()
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            CornerRadius = 20,
+            FillColor = TallyTheme.Surface,
+            BorderColor = TallyTheme.BorderSubtle,
+            BorderThickness = 1f,
+            Padding = new Padding(24)
+        };
+
+        FlowLayoutPanel profileStack = new()
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Color.Transparent
+        };
+
+        Label profileEyebrow = TallyAssets.CreateWrappedLabel(
+            "PROFILE PREVIEW",
+            TallyTheme.EyebrowFont,
+            TallyTheme.InkSecondary,
+            padding: new Padding(0, 0, 0, 8));
+
+        FlowLayoutPanel profileRow = new()
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = true,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0)
+        };
+
+        FlowLayoutPanel profileIdentity = new()
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0, 0, 24, 8)
+        };
+
+        Label profileName = TallyAssets.CreateWrappedLabel(
+            "Chianugo Onyia",
+            TallyTheme.SectionTitleFont,
+            TallyTheme.InkPrimary,
+            padding: new Padding(0, 0, 0, 4));
+
+        Label profileEmail = TallyAssets.CreateWrappedLabel(
+            "chianugoonyia@gmail.com",
+            TallyTheme.BodyFont,
+            TallyTheme.InkSecondary,
+            padding: new Padding(0));
+
+        PillButton signOutButton = new()
+        {
+            Text = "Sign out",
+            Variant = PillButtonVariant.OutlineWhite,
+            CornerRadius = 14,
+            AutoSize = true,
+            MinimumSize = new Size(116, 42),
+            Margin = new Padding(0, 0, 0, 8)
+        };
+
+        Label profileNote = TallyAssets.CreateWrappedLabel(
+            "Demo profile · account actions are for display only.",
+            TallyTheme.SmallFont,
+            TallyTheme.InkTertiary,
+            padding: new Padding(0));
+
+        profileIdentity.Controls.Add(profileName);
+        profileIdentity.Controls.Add(profileEmail);
+        profileRow.Controls.Add(profileIdentity);
+        profileRow.Controls.Add(signOutButton);
+        profileStack.Controls.Add(profileEyebrow);
+        profileStack.Controls.Add(profileRow);
+        profileStack.Controls.Add(profileNote);
+        profileCard.Controls.Add(profileStack);
 
         // Storage Card
         RoundedPanel storageCard = new()
@@ -2073,6 +2160,7 @@ public partial class MainForm
             int maxW = Math.Max(320, _settingsViewPanel.ClientSize.Width - 130);
             _settingsStorageStatusLabel.MaximumSize = new Size(maxW, 0);
             _settingsStoragePathLabel.MaximumSize = new Size(maxW, 0);
+            profileNote.MaximumSize = new Size(maxW, 0);
             starterBody.MaximumSize = new Size(maxW, 0);
             aboutBody.MaximumSize = new Size(maxW, 0);
         };
@@ -2082,6 +2170,8 @@ public partial class MainForm
         _settingsViewPanel.Controls.Add(starterCard);
         _settingsViewPanel.Controls.Add(CreateTopSpacer(16));
         _settingsViewPanel.Controls.Add(storageCard);
+        _settingsViewPanel.Controls.Add(CreateTopSpacer(16));
+        _settingsViewPanel.Controls.Add(profileCard);
         _settingsViewPanel.Controls.Add(headerStack);
     }
 

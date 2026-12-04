@@ -16,17 +16,17 @@ public static class ContactExporter
     /// <summary>
     /// Writes <paramref name="contacts"/> to a UTF-8 CSV file at
     /// <paramref name="filePath"/> with the header:
-    ///   Name,Phone Number,Email
+    ///   Name,Gender,Phone Number,Email
     /// Each field is wrapped in double-quotes; embedded quotes are doubled.
     /// </summary>
     public static void ExportToCsv(IEnumerable<Contact> contacts, string filePath)
     {
         using StreamWriter writer = new(filePath, append: false, encoding: new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-        writer.WriteLine("Name,Phone Number,Email");
+        writer.WriteLine("Name,Gender,Phone Number,Email");
         foreach (Contact c in contacts)
         {
             writer.WriteLine(
-                $"{QuoteCsv(c.FullName)},{QuoteCsv(c.PhoneNumber)},{QuoteCsv(c.Email)}");
+                $"{QuoteCsv(c.FullName)},{QuoteCsv(c.Gender)},{QuoteCsv(c.PhoneNumber)},{QuoteCsv(c.Email)}");
         }
     }
 
@@ -52,6 +52,7 @@ public static class ContactExporter
             first = false;
 
             writer.WriteLine($"Name:  {c.FullName}");
+            writer.WriteLine($"Gender: {(string.IsNullOrWhiteSpace(c.Gender) ? "(not provided)" : c.Gender)}");
             writer.WriteLine($"Phone: {c.PhoneNumber}");
             writer.WriteLine($"Email: {(string.IsNullOrWhiteSpace(c.Email) ? "(none)" : c.Email)}");
             writer.WriteLine("---");
