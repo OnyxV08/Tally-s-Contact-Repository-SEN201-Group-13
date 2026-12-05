@@ -292,11 +292,8 @@ public class ContactEditorForm : Form
         _genderInput.Items.AddRange(new object[]
         {
             "Select gender",
-            "Female",
             "Male",
-            "Non-binary",
-            "Other",
-            "Prefer not to say"
+            "Female",
         });
         _genderInput.SelectedIndex = 0;
 
@@ -382,12 +379,10 @@ public class ContactEditorForm : Form
         if (!string.IsNullOrWhiteSpace(_existingContact.Gender))
         {
             int genderIndex = _genderInput.Items.IndexOf(_existingContact.Gender);
-            if (genderIndex < 0)
+            if (genderIndex > 0)
             {
-                _genderInput.Items.Add(_existingContact.Gender);
-                genderIndex = _genderInput.Items.Count - 1;
+                _genderInput.SelectedIndex = genderIndex;
             }
-            _genderInput.SelectedIndex = genderIndex;
         }
         CountryCode? matchedCountry = CountryCode.All
             .OrderByDescending(c => c.Dial.Length)
