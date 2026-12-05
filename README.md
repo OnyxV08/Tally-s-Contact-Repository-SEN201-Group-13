@@ -49,7 +49,7 @@ The application is a single-user Windows desktop GUI built with C# Windows Forms
 
 | S/N | Name | Matriculation Number | Assigned Role |
 | --- | --- | --- | --- |
-| 1 | Harmonie | To be provided | Project Manager / Requirements Analyst / Report Coordinator |
+| 1 | Harmonie | 25120111047 | Project Manager / Requirements Analyst / Report Coordinator |
 | 2 | Victor | 25120111002 | System Modeller / UI Designer |
 | 3 | Chianugo | 25120111049 | C# Developer / Data Management / Testing Lead |
 
